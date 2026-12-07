@@ -181,7 +181,7 @@ View(d.bota_tran)
 # 7. Tableau parcelles + caractéristiques environnementales
 #####
 
-
+#c'est un peu notre tableau qui rassemble les données des sites
 
 
 
