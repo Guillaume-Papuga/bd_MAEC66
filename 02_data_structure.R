@@ -46,11 +46,11 @@ view(raw.plot)
 # Identifier les colonnes utiles
 str(raw.plot)
 
-# Mettre en forme le jeu de données
-#d.plot = raw.plot %>%
-  # Ajouter des colonnes
+# Mettre en forme le jeu de données : exemples
+#   d.plot = raw.plot %>%
+#   Ajouter des colonnes
 #   mutate (...) %>%
-   # Sélectionner les variables
+#   Sélectionner les variables
 #   dplyr::select ("...", # sélectionner les colonnes
 #                  "...") %>%
 #   dplyr::rename ("ref.plot" = "...", # renommer les variables
@@ -67,7 +67,15 @@ str(raw.plot)
 
 #####
 # 2. AVIFAUNE
+
 #####
+# La matrice `d.avifaune` doit contenir une ligne par contact d'oiseau et les colonnes :
+# ref.placette : code de la placette
+# Nom.espece : nom de l'espèce
+# Nombre : nombre d'individus
+# Localisation : Placette si le contact est dans le rayon de 50 m, Hors-placette sinon
+# date : date du relevé
+
 # Charger les données
 raw.avifaune = read.csv(here::here("data", "raw", "FRNC_MAEC_2025_AVIFAUNE.csv"), # charger les données
                     sep = ";", header = T, dec = ".")
@@ -76,31 +84,18 @@ view(raw.avifaune)
 # Identifier les colonnes utiles
 str(raw.avifaune)
 
-# Problèmes dans ce fichier
-# quelques lignes sont décalées d'une colonne
-#";" dans la colonne `Remarques`
-# une colonne vide en trop à la fin du fichier
-# `Nebulosite` écrite de deux façons ("0-25 %" et "0-25%")
-# `Altitude` a renommer en altoiseau
 
 # Mettre en forme le jeu de données
 d.avifaune <- raw.avifaune %>%
-  dplyr::select(
-    ref_placette,
-    Nom_espece,
-    Nombre,
-    Localisation,
-    Date
-  ) %>%
   dplyr::rename(
-    ref.plot = ref_placette,
-    sp.name = Nom_espece,
-    count = Nombre,
-    in.plot = Localisation,
-    date = Date
+    altoiseau = Altitude # `Altitude` a renommer en altoiseau
   ) %>%
-  arrange(ref.plot)
-view(d.avifaune)
+  mutate(
+    Nebulosite = str_replace(Nebulosite, "0-25%", "0-25 %") # `Nebulosite` écrite de deux façons ("0-25 %" et "0-25%")
+  ) %>%
+  arrange(ref_placette)
+
+View(d.avifaune)
 
 
 #####
@@ -113,10 +108,16 @@ view(raw.orth)
 
 # Identifier les colonnes utiles
 str(raw.orth)
- 
+
+# Mettre en forme le jeu de données
+d.orth <- raw.orth %>%
+  select(-X) %>% #enlever la colonne X qui est vide
+  arrange(ref_placette)
+
+View(d.orth)
 
 #####
-# 4. Rhopalocères et zygènes
+# 4. Rhopalocères
 #####
 # Charger les données
 raw.rhop = read.csv(here::here("data", "raw", "FRNC_MAEC_2025_RHOPALOCERES.csv"), # charger les données
@@ -127,6 +128,16 @@ view(raw.rhop)
 str(raw.rhop)
 
 #il y a un probleme d'emoticone à voir dans la colonne X1. c'est les temperatures je crois
+
+# Mettre en forme le jeu de données
+d.rhop <- raw.rhop %>%
+  select(-X) %>% 
+  mutate(
+    X.1 = str_replace_all(X.1, "�", "°")
+  ) %>%
+  arrange(ref_placette)
+
+View(d.rhop)
 
 
 #####
@@ -140,16 +151,19 @@ view(raw.bota_quad)
 # Identifier les colonnes utiles
  str(raw.bota_quad)
 
- #####
- # 6. Flore : transects (points de contact)
- #####
- # Charger les données
+
+ 
+#####
+# 6. Flore : transects (points de contact)
+#####
+# Charger les données
 raw.bota_trans = read.csv(here::here("data", "raw", "bota_transect.csv"), # charger les données
                          sep = ";", header = T, dec = ".", fileEncoding = "Windows-1252")
  view(raw.bota_trans)
  
- # Identifier les colonnes utiles
+# Identifier les colonnes utiles
 str(raw.flo_trans)
+
 
 
 
@@ -178,5 +192,5 @@ str(raw.flo_trans)
 # dir.create (path = here::here("outputs", "tables"))
 
 # Write the table
-#write.csv(synth.tab, 
+# write.csv(synth.tab, 
 #          here::here ("outputs", "tables", "synth.tab.csv"))
