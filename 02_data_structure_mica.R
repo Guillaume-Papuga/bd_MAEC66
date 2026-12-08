@@ -3,7 +3,7 @@
 # Script : 02_data_structure.R
 # Import, sort and assemble plot, fauna and flora data
 # Author : Mica Sanson
-# Last update : 22 novembre 2026
+# Last update : 7 décembre 2026
 #######################################################
 
 source("01_package.R")
@@ -87,7 +87,7 @@ str(raw.avifaune)
 
 # Mettre en forme le jeu de données
 d.avifaune <- raw.avifaune %>%
-  dplyr::rename(
+  rename(
     altoiseau = Altitude # `Altitude` a renommer en altoiseau
   ) %>%
   mutate(
@@ -180,10 +180,23 @@ View(d.bota_tran)
 #####
 # 7. Tableau parcelles + caractéristiques environnementales
 #####
+# Charger les données
+raw.placettes = read.csv(here::here("data", "raw", "descriptions_placettes.csv"), # charger les données
+                         sep = ";", header = T, dec = ".", fileEncoding = "Windows-1252")
+view(raw.placettes)
 
-#c'est un peu notre tableau qui rassemble les données des sites
+# Identifier les colonnes utiles
+str(raw.placettes)
 
+# Mettre en forme le jeu de données
+d.placettes <- raw.placettes %>%
+  rename(
+    modalite = temoin
+  )
 
+View(d.placettes)
+
+ 
 
 
 # Conversion des tableaux from raw to processed --> envoyés dans le dossier processed
@@ -195,6 +208,12 @@ write.csv(d.orth, here::here("data", "processed", "d.orth.csv"),
           row.names = FALSE, fileEncoding = "UTF-8")
 
 write.csv(d.rhop, here::here("data", "processed", "d.rhop.csv"),
+          row.names = FALSE, fileEncoding = "UTF-8")
+
+write.csv(d.bota_quad, here::here("data", "processed", "d.bota_quad.csv"),
+          row.names = FALSE, fileEncoding = "UTF-8")
+
+write.csv(d.bota_tran, here::here("data", "processed", "d.bota_tran.csv"),
           row.names = FALSE, fileEncoding = "UTF-8")
 
 
