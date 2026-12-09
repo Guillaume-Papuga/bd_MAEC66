@@ -168,6 +168,7 @@ d.placettes <- raw.placettes %>%
   rename(
     modalite = temoin
   ) %>%
+  
   mutate(
     x = as.numeric(gsub(",", ".", x)),
     y = as.numeric(gsub(",", ".", y))
