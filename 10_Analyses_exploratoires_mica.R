@@ -6,6 +6,8 @@
 # Last update : 7 décembre 2026
 #######################################################
 
+source("01_package_mica.R")
+
 ####
 #GRAPHIQUES SIMPLES FLORE
 ####
@@ -185,6 +187,51 @@ ggsave(
 
 
 ###
+#flore quadrat histogramme de fréquences des espèces pour le Top 20
+###
+
+
+#effectif = nombre de fois ou une espèce apparait dans une placette
+effectif_especes <- d.bota_quad %>%
+  distinct(ref_placette, espece) %>%
+  count(espece, name = "effectif")
+
+effectif_especes
+
+effectif_especes_top20 <- effectif_especes %>%
+  slice_max(effectif, n = 20)
+
+
+graphe_effectif_flore_quadrat <-ggplot(effectif_especes_top20, aes(x = effectif, y = reorder(espece, effectif))) +
+  geom_col() +
+  labs(
+    x = "Effectif (nombre de placettes où l'espèce est présente)",
+    y = "Espèces",
+    title = "Effectif des espèces observées dans les placettes"
+  ) +
+  theme_minimal()
+
+graphe_effectif_flore_quadrat
+
+# SAUVEGARDE OUTPUTS mica
+ggsave(
+  filename = here::here("outputs mica", "graphe_effectif_flore_quadrat.png"),
+  plot = graphe_effectif_flore_quadrat,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+
+
+
+
+
+
+
+
+
+
+###
 #Flore Transects
 ###
 
@@ -194,7 +241,8 @@ d.bota_tran_fusion <- d.bota_tran %>%
   summarise(
     across(
       strate_I:strate_VI,
-      ~ if (all(is.na(.x))) NA_real_ else max(.x, na.rm = TRUE)
+      ~ if (all(is.na(.x))) NA_real_ 
+      else max(.x, na.rm = TRUE) #on récupère le maximum pour une meme colonne = strate
     ),
     .groups = "drop"
   )
@@ -216,15 +264,15 @@ d.bota_tran_mediane
 
 #calcul de la moyenne des hauteurs par point d'observation
 moyenne_h_bota_tran_par_point <- d.bota_tran_mediane %>%
-  rowwise() %>%
+  rowwise() %>% #effectue les opérations ligne par ligne, chaque ligne = un point d'obs
   mutate(
-    hauteur_moyenne = if (all(is.na(c_across(strate_I:strate_VI)))) {
-      NA_real_
+    hauteur_moyenne = if (all(is.na(c_across(strate_I:strate_VI)))) { #nouvelle colonne = hauteur moyenne, 
+      NA_real_ # verifie si toutes les strates sont vides, dans ce cas, NA
     } else {
-      mean(c_across(strate_I:strate_VI), na.rm = TRUE)
+      mean(c_across(strate_I:strate_VI), na.rm = TRUE) #moyenne entre toutes les valeurs non NA des strates
     }
   ) %>%
-  ungroup()
+  ungroup() #a remettre après rowwise 
 
 View(moyenne_h_bota_tran_par_point)
 
@@ -246,7 +294,7 @@ h_moy_bota_tran_modalites_reserves <- bota_tran_modalites %>%
   summarise(
     moyenne = mean(hauteur_moyenne, na.rm = TRUE),
     ecart_type = sd(hauteur_moyenne, na.rm = TRUE),
-        .groups = "drop"
+        .groups = "drop" #modalités côte à côte
   )
 
 h_moy_bota_tran_modalites_reserves
@@ -913,3 +961,42 @@ ggsave(
   height = 6,
   dpi = 300
 )
+
+
+
+
+
+
+
+
+####
+#Paramètres abiotiques parcelles
+####
+
+
+#graphiques altitudes par modalités par réserve
+graphe_altitude_reserve <- ggplot(d.placettes, aes(x = reserve, y = altitude, fill = modalite)) +
+  geom_boxplot() +
+  labs(
+    x = "Modalité",
+    y = "Altitude (m)",
+    fill = "Réserve",
+    title = "Distribution des altitudes selon les modalités et les réserves"
+  ) +
+  theme_minimal()
+
+graphe_altitude_reserve
+
+# SAUVEGARDE OUTPUTS mica
+ggsave(
+  filename = here::here("outputs mica", "graphe_altitude_reserve.png"),
+  plot = graphe_altitude_reserve,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+
+
+
+
+

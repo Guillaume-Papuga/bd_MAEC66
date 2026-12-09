@@ -6,7 +6,7 @@
 # Last update : 7 décembre 2026
 #######################################################
 
-source("01_package.R")
+source("01_package_mica.R")
 
 #####
 # 0. Définir les caractéristiques des jeux de données
@@ -36,32 +36,7 @@ source("01_package.R")
 
 
 #####
-# 1. PLACETTES
-#####
-# Charger les données
-raw.plot = read.csv(here::here("data", "raw", "descriptions_placettes.csv"),
-                     sep = ";", header = T, dec = ".")
-view(raw.plot)
-
-# Identifier les colonnes utiles
-str(raw.plot)
-
-# Mettre en forme le jeu de données : exemples
-#   d.plot = raw.plot %>%
-#   Ajouter des colonnes
-#   mutate (...) %>%
-#   Sélectionner les variables
-#   dplyr::select ("...", # sélectionner les colonnes
-#                  "...") %>%
-#   dplyr::rename ("ref.plot" = "...", # renommer les variables
-#                  "..." = "...") %>%
-#   # Filtrer
-#   tidyr::drop_na () %>% # supprimer les lignes avec des NA
-#   # Trier
-#   arrange (ref.plot)
-
-
-
+# 1. PLACETTES --> en fait voir le point 7
 
 
 
@@ -192,6 +167,10 @@ str(raw.placettes)
 d.placettes <- raw.placettes %>%
   rename(
     modalite = temoin
+  ) %>%
+  mutate(
+    x = as.numeric(gsub(",", ".", x)),
+    y = as.numeric(gsub(",", ".", y))
   )
 
 View(d.placettes)
