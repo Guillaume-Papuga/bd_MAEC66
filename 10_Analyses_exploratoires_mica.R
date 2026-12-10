@@ -124,7 +124,7 @@ ggsave(
 
 #test graphique "Diagramme de dispersion avec barres d'erreur" proposé par Guillaume pour mieux voir la comparaison entre les deux modalités
 
-richesse_comparaison_modalite_quadrat_flore <- richesse_quadrat_moy_flore_modalités_reserves %>%
+richesse_comparaison_modalite_quadrat_flore <- richesse_quadrat_moy_flore_modalites_reserves %>%
   select(reserve, modalite, moyenne, ecart_type) %>%
   pivot_wider(
     names_from = modalite,#d'où viennent les noms des colonnes
@@ -475,16 +475,6 @@ ggsave(
   height = 6,
   dpi = 300
 )
-
-# SAUVEGARDE OUTPUTS mica
-ggsave(
-  filename = here::here("outputs mica", "graphe_richesse_moy_avifaune_modalites_reserve.png"),
-  plot = graphe_richesse_moy_avifaune_modalites_reserve,
-  width = 8,
-  height = 6,
-  dpi = 300
-)
-
 
 # richesse spécifique moyenne par modalité par réserve
 richesse_moy_avifaune_modalites_reserves <- richesse_avifaune_modalités %>%
@@ -964,6 +954,78 @@ ggsave(
 )
 
 
+
+
+
+
+####
+#Graphiques types biologiques
+####
+
+View(richesse_quadrat_flore)
+
+type_bio_rich_flore <- d.placettes_habitat %>%
+  left_join(richesse_quadrat_flore %>%
+              select(ref_placette, richesse),
+            by = "ref_placette"
+  )
+
+View(type_bio_rich_flore)
+
+#moy richesse par habitat
+type_bio_rich_flore_moy <- type_bio_rich_flore %>%
+  group_by(Habitat) %>%
+  summarise(
+    richesse_moyenne = mean(richesse, na.rm = TRUE),
+    ecart_type = sd(richesse, na.rm = TRUE),
+    n = sum(!is.na(richesse)),
+    .groups = "drop"
+  )
+
+
+graphe_type_bio_rich_flore <- ggplot(
+  type_bio_rich_flore_moy,
+  aes(x = str_wrap(Habitat, width = 25),
+      y = richesse_moyenne)
+) +
+  geom_col(fill = "darkgreen", width = 0.6) +
+  geom_errorbar(
+    aes(
+      ymin = richesse_moyenne - ecart_type,
+      ymax = richesse_moyenne + ecart_type
+    ),
+    width = 0.2
+  ) +
+  labs(
+    x = "Habitat",
+    y = "Richesse spécifique moyenne",
+    title = "Richesse spécifique moyenne par habitat"
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(angle = 0, hjust = 0.5)
+  )
+
+graphe_type_bio_rich_flore
+
+
+#graphique type biologique par réserve
+graphe_type_bio_reserve <- ggplot(
+  type_bio_rich_flore,
+  aes(x = reserve, fill = Habitat)
+) +
+  geom_bar(position = "stack") +
+  labs(
+    x = "Réserve",
+    y = "Nombre d'observations",
+    fill = "Habitat",
+    title = "Répartition des types biologiques par réserve"
+  ) +
+  theme_classic()
+
+graphe_type_bio_reserve
+                                   
+                                  
 
 
 

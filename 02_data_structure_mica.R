@@ -176,7 +176,45 @@ d.placettes <- raw.placettes %>%
 
 View(d.placettes)
 
- 
+####
+# Tableau parcelles + habitats
+####
+# Charger les données
+raw.placettes_habitat = read.csv(here::here("data", "raw", "correlation_gestion_habitat.csv"), # charger les données
+                         sep = ";", header = T, dec = ".", fileEncoding = "Windows-1252")
+view(raw.placettes_habitat)
+
+# Identifier les colonnes utiles
+str(raw.placettes_habitat)
+
+# Mettre en forme le jeu de données
+d.placettes_habitat <- raw.placettes_habitat %>%
+  mutate(
+    Habitat = case_when(#permet de remplacer chaque ancienne valeur par sa valeur corrigée
+      str_detect(Habitat, "basiphiles") ~ 
+        "Pelouses subalpines basiphiles mésophiles à xéroclines",
+      
+      str_detect(Habitat, "Festuca airoides") ~ 
+        "Pelouses subalpines à Festuca airoides",
+      
+      str_detect(Habitat, "Gispet et landes") ~ 
+        "Pelouses thermophiles à Gispet et landes associées à Genêt purgatif",
+      
+      str_detect(Habitat, "Nardaies subalpines") ~ 
+        "Nardaies subalpines à Pâturin violacé",
+      
+      TRUE ~ str_trim(Habitat) #permet de garder les autres valeurs inchangées
+    )
+  )
+
+View(d.placettes_habitat)
+
+
+
+
+
+
+
 
 
 # Conversion des tableaux from raw to processed --> envoyés dans le dossier processed
@@ -194,6 +232,12 @@ write.csv(d.bota_quad, here::here("data", "processed", "d.bota_quad.csv"),
           row.names = FALSE, fileEncoding = "UTF-8")
 
 write.csv(d.bota_tran, here::here("data", "processed", "d.bota_tran.csv"),
+          row.names = FALSE, fileEncoding = "UTF-8")
+
+write.csv(d.placettes, here::here("data", "processed", "d.placettes.csv"),
+          row.names = FALSE, fileEncoding = "UTF-8")
+
+write.csv(d.placettes_habitat, here::here("data", "processed", "d.placettes_habitat.csv"),
           row.names = FALSE, fileEncoding = "UTF-8")
 
 
