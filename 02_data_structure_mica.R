@@ -106,9 +106,8 @@ str(raw.rhop)
 
 # Mettre en forme le jeu de données
 d.rhop <- raw.rhop %>%
-  select(-X) %>% 
   mutate(
-    X.1 = str_replace_all(X.1, "�", "°")
+    Temperature = str_replace_all(Temperature, "�", "°")
   ) %>%
   arrange(ref_placette)
 
