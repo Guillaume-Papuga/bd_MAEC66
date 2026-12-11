@@ -105,3 +105,4 @@ ggplot(resume3, aes(x = reserve, y = moy, fill = temoin)) +
   labs(x = "Site", y = "Richesse spécifique moyenne par placette",
        fill = "Modalité") +
   theme_classic()
+
