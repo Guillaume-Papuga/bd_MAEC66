@@ -1,0 +1,121 @@
+# Présence / absence : témoins vs mesures 
+#############Avifaune
+
+library(tidyverse)
+
+# 1 - Charger les données
+avifaune <- read.csv2("~/bd_MAEC66/data/raw/datas_2025/faune/FRNC_MAEC_2025_AVIFAUNE.csv",
+                      fileEncoding = "latin1")
+placettes <- read.csv2("~/bd_MAEC66/data/raw/datas_2025/placettes/descriptions_placettes.csv")
+
+groupes <- placettes %>%
+  select(ref_placette, temoin)
+
+# 2 - Une seule ligne par espèce et par placette : l'espèce est présente (1)
+presence <- avifaune %>%
+  filter(Nombre > 0) %>%
+  distinct(ref_placette, Nom_scientifique) %>%
+  mutate(presence = 1)
+
+# 3 - Tableau : une ligne par placette, une colonne par espèce (1 ou 0)
+tableau <- presence %>%
+  pivot_wider(names_from = Nom_scientifique, values_from = presence, values_fill = 0)
+
+tableau_final <- groupes %>%
+  left_join(tableau, by = "ref_placette") %>%
+  mutate(across(-c(ref_placette, temoin), ~ replace_na(.x, 0)))   # placette sans observation = 0
+
+# 4 - Nombre de placettes où chaque espèce est présente, par groupe
+nb_placettes <- presence %>%
+  left_join(groupes, by = "ref_placette") %>%
+  count(Nom_scientifique, temoin)
+
+# 5 - Graphique
+ggplot(nb_placettes, aes(x = reorder(Nom_scientifique, n, sum), y = n, fill = temoin)) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  scale_fill_manual(values = c("temoin" = "red", "mesure" = "blue")) +
+  labs(x = "Espèce", y = "Nombre de placettes avec l'espèce (sur 20 par groupe)", fill = "Groupe",
+       title = "Présence des oiseaux") +
+  theme(axis.text.y = element_text(face = "italic"))
+
+
+#####################################################################Othoptères
+library(tidyverse)
+
+# 1 - Charger les données
+orthopteres <- read.csv("~/bd_MAEC66/data/raw/datas_2025/faune/FRNC_MAEC_2025_ORTHOPTERES.csv",
+                      fileEncoding = "latin1")
+placettes <- read.csv2("~/bd_MAEC66/data/raw/datas_2025/placettes/descriptions_placettes.csv")
+
+groupes <- placettes %>%
+  select(ref_placette, temoin)
+
+# 2 - Une seule ligne par espèce et par placette : l'espèce est présente (1)
+presence <- orthopteres %>%
+  filter(Nombre > 0) %>%
+  distinct(ref_placette, Nom_scientifique) %>%
+  mutate(presence = 1)
+
+# 3 - Tableau : une ligne par placette, une colonne par espèce (1 ou 0)
+tableau <- presence %>%
+  pivot_wider(names_from = Nom_scientifique, values_from = presence, values_fill = 0)
+
+tableau_final <- groupes %>%
+  left_join(tableau, by = "ref_placette") %>%
+  mutate(across(-c(ref_placette, temoin), ~ replace_na(.x, 0)))   # placette sans observation = 0
+
+# 4 - Nombre de placettes où chaque espèce est présente, par groupe
+nb_placettes <- presence %>%
+  left_join(groupes, by = "ref_placette") %>%
+  count(Nom_scientifique, temoin)
+
+# 5 - Graphique
+ggplot(nb_placettes, aes(x = reorder(Nom_scientifique, n, sum), y = n, fill = temoin)) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  scale_fill_manual(values = c("temoin" = "red", "mesure" = "blue")) +
+  labs(x = "Espèce", y = "Nombre de placettes avec l'espèce", fill = "Groupe",
+       title = "Présence des orthoptères") +
+  theme(axis.text.y = element_text(face = "italic"))
+
+#####################################################################Rhopalocères
+library(tidyverse)
+
+# 1 - Charger les données
+rhopalocères <- read.csv2("~/bd_MAEC66/data/raw/datas_2025/faune/FRNC_MAEC_2025_RHOPALOCERES.csv",
+                        fileEncoding = "latin1")
+placettes <- read.csv2("~/bd_MAEC66/data/raw/datas_2025/placettes/descriptions_placettes.csv")
+
+groupes <- placettes %>%
+  select(ref_placette, temoin)
+
+# 2 - Une seule ligne par espèce et par placette : l'espèce est présente (1)
+presence <- rhopalocères %>%
+  filter(Nombre > 0) %>%
+  distinct(ref_placette, Nom_scientifique) %>%
+  mutate(presence = 1)
+
+# 3 - Tableau : une ligne par placette, une colonne par espèce (1 ou 0)
+tableau <- presence %>%
+  pivot_wider(names_from = Nom_scientifique, values_from = presence, values_fill = 0)
+
+tableau_final <- groupes %>%
+  left_join(tableau, by = "ref_placette") %>%
+  mutate(across(-c(ref_placette, temoin), ~ replace_na(.x, 0)))   # placette sans observation = 0
+
+# 4 - Nombre de placettes où chaque espèce est présente, par groupe
+nb_placettes <- presence %>%
+  left_join(groupes, by = "ref_placette") %>%
+  count(Nom_scientifique, temoin)
+
+# 5 - Graphique
+ggplot(nb_placettes, aes(x = reorder(Nom_scientifique, n, sum), y = n, fill = temoin)) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  scale_fill_manual(values = c("temoin" = "red", "mesure" = "blue")) +
+  labs(x = "Espèce", y = "Nombre de placettes avec l'espèce", fill = "Groupe",
+       title = "Présence des rhopalocères") +
+  theme(axis.text.y = element_text(face = "italic"))
+  
+  
