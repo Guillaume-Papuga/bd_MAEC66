@@ -65,10 +65,28 @@ fc1 <- fviz_ca(afc.orth,col.row = "darkblue",col.col = "darkgreen",
                title = "AFC - Orthoptères")
 fc1
 
+# SAUVEGARDE OUTPUTS mica
+ggsave(
+  filename = here::here("outputs mica", "AFC", "fc1.png"),
+  plot = fc1,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+
 fc2 <-fviz_ca_row(afc.orth,col.row = "darkblue",col.col = "darkgreen",
               title = "AFC - Orthoptères : placettes")
 
 fc2
+
+# SAUVEGARDE OUTPUTS mica
+ggsave(
+  filename = here::here("outputs mica", "AFC", "fc2.png"),
+  plot = fc2,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
 
 fc3 <- fviz_screeplot(afc.orth, addlabels = TRUE,
                       title = "Eboulis des variances de l'AFC (AFC 1)",
