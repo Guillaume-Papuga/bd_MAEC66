@@ -52,25 +52,67 @@ source("01_package_mica.R")
 # date : date du relevé
 
 # Charger les données
-raw.avifaune = read.csv(here::here("data", "raw", "FRNC_MAEC_2025_AVIFAUNE.csv"), # charger les données
-                    sep = ";", header = T, dec = ".")
-view(raw.avifaune)
+raw.avifaune <- read.csv(here::here("data", "raw", "FRNC_MAEC_2025_AVIFAUNE.csv"),
+  sep = ";", header = TRUE, dec = "."
+)
 
 # Identifier les colonnes utiles
 str(raw.avifaune)
 
-
-# Mettre en forme le jeu de données
+# Mettre en forme et corriger le jeu de données
 d.avifaune <- raw.avifaune %>%
-  rename(
-    altoiseau = Altitude # `Altitude` a renommer en altoiseau
-  ) %>%
+  
+  # Identifier les lignes décalées à cause des points-virgules
   mutate(
-    Nebulosite = str_replace(Nebulosite, "0-25%", "0-25 %") # `Nebulosite` écrite de deux façons ("0-25 %" et "0-25%")
+    decalage = Nebulosite %in% c(
+      "5 km/h SW", "10 km/h SE", "5 km/h N",
+      "10 km/h S", "15-20 km/h N", "10-15 km/h N"
+    ),
+    
+    # Reconstituer les commentaires
+    Remarques_corr = if_else(
+      decalage,
+      if_else(
+        is.na(Remarques),
+        str_trim(Vent),
+        paste0(Remarques, ";", str_trim(Vent))
+      ),
+      Remarques
+    ),
+    
+    # Remettre les variables dans les bonnes colonnes
+    Vent_corr = if_else(decalage, Nebulosite, Vent),
+    Nebulosite_corr = if_else(decalage, Temperature, Nebulosite),
+    Temperature_corr = if_else(decalage, as.character(X), as.character(Temperature))
   ) %>%
+  
+  # Remplacer les anciennes colonnes par les colonnes corrigées
+  mutate(
+    Remarques = Remarques_corr,
+    Vent = Vent_corr,
+    Nebulosite = Nebulosite_corr,
+    Temperature = as.numeric(Temperature_corr)
+  ) %>%
+  
+  # Nettoyer les colonnes intermédiaires
+  select(-X, -decalage, -ends_with("_corr")) %>%
+  
+  # Renommer les variables
+  rename(
+    altoiseau = Altitude
+  ) %>%
+  
+  # Harmoniser l'écriture de la nébulosité
+  mutate(
+    Nebulosite = str_replace(Nebulosite, "0-25%", "0-25 %")
+  ) %>%
+  
   arrange(ref_placette)
 
 View(d.avifaune)
+
+
+
 
 
 #####
@@ -84,12 +126,27 @@ view(raw.orth)
 # Identifier les colonnes utiles
 str(raw.orth)
 
-# Mettre en forme le jeu de données
+# Mettre en forme et corriger le jeu de données
 d.orth <- raw.orth %>%
-  select(-X) %>% #enlever la colonne X qui est vide
+  select(-X) %>%
+  mutate(
+    Vent = if_else(
+      ref_placette == "PY_M4" &
+        Nom_scientifique == "Stenobothrus nigromaculatus",
+      "Moyen",
+      Vent
+    ),
+    Nebulosite = if_else(
+      ref_placette == "PY_M4" &
+        Nom_scientifique == "Stenobothrus nigromaculatus",
+      "0%",
+      Nebulosite
+    )
+  ) %>%
   arrange(ref_placette)
 
 View(d.orth)
+
 
 #####
 # 4. Rhopalocères

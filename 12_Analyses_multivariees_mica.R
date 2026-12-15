@@ -386,6 +386,8 @@ ggsave(
 
 
 
+
+
 ####
 #FLORE
 ####
@@ -485,6 +487,7 @@ graphe_frequ_bota_Eyne <- frequence_especes_bota %>%
 
 graphe_frequ_bota_Eyne
 
+#Nohedes
 graphe_frequ_bota_Nohedes <- frequence_especes_bota %>%
   filter(reserve == "Nohedes") %>%
   ggplot(aes(x = difference,
@@ -504,7 +507,7 @@ graphe_frequ_bota_Nohedes <- frequence_especes_bota %>%
 
 graphe_frequ_bota_Nohedes
 
-
+#Prats
 graphe_frequ_bota_Prats <- frequence_especes_bota %>%
   filter(reserve == "Prats") %>%
   ggplot(aes(x = difference,
@@ -524,14 +527,94 @@ graphe_frequ_bota_Prats <- frequence_especes_bota %>%
 
 graphe_frequ_bota_Prats
 
+#Py
+graphe_frequ_bota_Py <- frequence_especes_bota %>%
+  filter(reserve == "Py") %>%
+  ggplot(aes(x = difference,
+             y = reorder(espece, difference))) +
+  geom_segment(
+    aes(x = 0, xend = difference,
+        yend = reorder(espece, difference))
+  ) +
+  geom_point(size = 2) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
+  labs(
+    title = "Py",
+    x = "Fréquence témoin - fréquence mesure",
+    y = "Espèces de flore"
+  ) +
+  theme_classic()
+
+graphe_frequ_bota_Py
+
+#Mantet
+graphe_frequ_bota_Mantet <- frequence_especes_bota %>%
+  filter(reserve == "Mantet") %>%
+  ggplot(aes(x = difference,
+             y = reorder(espece, difference))) +
+  geom_segment(
+    aes(x = 0, xend = difference,
+        yend = reorder(espece, difference))
+  ) +
+  geom_point(size = 2) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
+  labs(
+    title = "Mantet",
+    x = "Fréquence témoin - fréquence mesure",
+    y = "Espèces de flore"
+  ) +
+  theme_classic()
+
+graphe_frequ_bota_Mantet
+
 # SAUVEGARDE OUTPUTS mica
 ggsave(
-  filename = here::here("outputs mica", "graphe_frequ_bota.png"),
-  plot = graphe_frequ_bota,
+  filename = here::here("outputs mica", "graphe_frequ_bota_Py.png"),
+  plot = graphe_frequ_bota_Py,
   width = 8,
   height = 6,
   dpi = 300
 )
+
+ggsave(
+  filename = here::here("outputs mica", "graphe_frequ_bota_Eyne.png"),
+  plot = graphe_frequ_bota_Eyne,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+
+ggsave(
+  filename = here::here("outputs mica", "graphe_frequ_bota_Mantet.png"),
+  plot = graphe_frequ_bota_Mantet,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+
+ggsave(
+  filename = here::here("outputs mica", "graphe_frequ_bota_Nohedes.png"),
+  plot = graphe_frequ_bota_Nohedes,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+
+ggsave(
+  filename = here::here("outputs mica", "graphe_frequ_bota_Prats.png"),
+  plot = graphe_frequ_bota_Prats,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+
+
+
+
+
+
+
+
 
 
 
