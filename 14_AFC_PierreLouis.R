@@ -8,6 +8,7 @@ library(factoextra)
 library(ggplot2)
 names(avifaune)
 
+
 avi.env <- avifaune %>%
   select(ref_placette) %>%
   distinct() %>%
@@ -18,8 +19,6 @@ avi.env <- avifaune %>%
   ) %>%
   select(ref_placette, altitude, modalite, reserve) %>%
   arrange(ref_placette)
-
-View(avi.env)
 
 avi.sp <- avifaune[,c(1,4,16)]
 rownames(avi.env)= avi.env$ref_placette
@@ -34,12 +33,15 @@ avi.sp <- avi.sp %>%
 rownames(avi.sp) <- avi.sp$ref_placette
 avi.sp$ref_placette <- NULL
 
+colnames(avi.sp) <- sub("^(.)[^ ]*\\s+", "\\1. ", colnames(avi.sp))
+any(duplicated(colnames(avi.sp)))
+
 ###AFC - Avifaune
 afc.avi.1<-dudi.coa(avi.sp,scannf = F, nf = 3)
 
 
 ## représentations graphiques :
-fc1 <- fviz_ca(afc.avi.1,col.row = "#3b528b",col.col = "#fde725",
+fc1 <- fviz_ca(afc.avi.1,col.row = "darkblue",col.col = "darkgreen",
                title = "AFC - Avifaune")
 fc1
 
@@ -50,7 +52,7 @@ names(coord) <- c("Dim1", "Dim2")
 coord$Reserve  <- sub("_.*", "", rownames(coord))                  # EY, M, N, PM, PY
 coord$Modalite <- substr(sub(".*_", "", rownames(coord)), 1, 1)    # M ou T
 
-fc2 <- fviz_ca(afc.avi.1, col.row = "#3b528b", col.col = "#fde725",
+fc2 <- fviz_ca(afc.avi.1, col.row = "darkblue", col.col = "darkgreen",
                title = "AFC - Avifaune", invisible = "row") +
   stat_ellipse(data = coord, aes(Dim1, Dim2, group = Reserve),
                type = "t", level = 0.8, inherit.aes = FALSE) +
@@ -72,7 +74,7 @@ afc.avi.2<-dudi.coa(avi.sp2,scannf = F, nf = 3)
 
 
 ## représentations graphiques :
-fc3 <- fviz_ca(afc.avi.2,col.row = "#3b528b",col.col = "#fde725",
+fc3 <- fviz_ca(afc.avi.2,col.row = "darkblue",col.col = "darkgreen",
                title = "AFC - Avifaune")
 fc3
 
