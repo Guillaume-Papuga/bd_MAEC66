@@ -14,10 +14,10 @@ pa <- avifaune %>%
   as.data.frame()
 
 rownames(pa) <- pa$ref_placette
-pa$ref_placette <- NULL          # cette ligne est essentielle
+pa$ref_placette <- NULL         
 
 # vérifications
-names(pa)[1:3]                   # doit afficher des noms d'espèces, pas "ref_placette"
+names(pa)[1:3]                   
 table(sapply(pa, class))         # doit afficher uniquement "numeric"
 dim(pa)                                 # attendu : 40 lignes, 34 colonnes
 
