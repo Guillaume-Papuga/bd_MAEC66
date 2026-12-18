@@ -8,9 +8,9 @@
 
 source("01_package_mica.R")
 
-###
+#####
 #ORTHOPTERES AFC
-###
+#####
 
 #préparation des données
 
@@ -30,7 +30,6 @@ orth.env <- d.orth %>%
 View(orth.env)
 
 # Matrice espèces
-
 orth.sp <- d.orth %>%
   select(ref_placette, Nom_scientifique, Nombre) %>%
   pivot_wider(
@@ -39,6 +38,20 @@ orth.sp <- d.orth %>%
     values_fill = 0
   ) %>%
   arrange(ref_placette)
+
+# Réduction des noms scientifiques
+noms <- colnames(orth.sp)
+noms_courts <- sub("^([A-Za-z]{3})[^ ]*\\s+([A-Za-z]{3})[^ ]*.*", "\\1.\\2", noms)
+
+# On conserve les noms complets en cas de doublons
+doublons <- duplicated(noms_courts) | duplicated(noms_courts, fromLast = TRUE)
+noms_courts[doublons] <- noms[doublons]
+
+colnames(orth.sp) <- noms_courts
+
+# Vérification
+any(duplicated(colnames(orth.sp)))
+
 View(orth.sp)
 
 # Définir les noms des lignes en commun dans les 2 matrices environnement et espèces
@@ -80,13 +93,8 @@ fc2 <-fviz_ca_row(afc.orth,col.row = "darkblue",col.col = "darkgreen",
 fc2
 
 # SAUVEGARDE OUTPUTS mica
-ggsave(
-  filename = here::here("outputs mica", "AFC", "fc2.png"),
-  plot = fc2,
-  width = 8,
-  height = 6,
-  dpi = 300
-)
+ggsave(filename = here::here("outputs mica", "AFC", "fc2.png"),
+  plot = fc2,width = 8,height = 6,dpi = 300)
 
 fc3 <- fviz_screeplot(afc.orth, addlabels = TRUE,
                       title = "Eboulis des variances de l'AFC (AFC 1)",
@@ -110,6 +118,30 @@ fc4 <- fc1 + #ajout des ellipses par modalites
 
 fc4
 
+ggsave(filename = here::here("outputs mica", "AFC", "fc4.png"),
+       plot = fc4,width = 8,height = 6,dpi = 300)
+
+coord_orth <- as.data.frame(afc.orth$li) #recupere identifiants placettes avec li
+coord_orth$reserve <- orth.env$reserve #ajout des modalites dans l'aFC
+
+fc5 <- fc1 + #ajout des ellipses par modalites
+  stat_ellipse(
+    data = coord_orth,
+    aes(x = Axis1, y = Axis2,
+        group = reserve, color = reserve),
+    level = 0.95,
+    linewidth = 1
+  )
+
+fc5
+
+ggsave(filename = here::here("outputs mica", "AFC", "fc5.png"),
+       plot = fc5,width = 8,height = 6,dpi = 300)
+
+
+
+
+
 
 
 
@@ -124,37 +156,88 @@ fc4
 
 
 ### AFC SANS Prats
+
+# Suppression de la réserve de Prats
 orth.env_noprats <- orth.env %>%
-  filter(reserve != "Prats") #on enlève les données de la réserve de Prats
+  filter(reserve != "Prats")
 
-orth.sp_noprats <- orth.sp[rownames(orth.sp) %in% orth.env_noprats$ref_placette, #on enlève ces mêmes placettes dans la matrice espèce aussi
-                           ,drop = FALSE]
+orth.sp_noprats <- orth.sp %>%
+  filter(ref_placette %in% orth.env_noprats$ref_placette)
 
-orth.sp_noprats <- orth.sp_noprats[match(orth.env_noprats$ref_placette, rownames(orth.sp_noprats)),
-                                   ,drop = FALSE]
+# Ajout des références des placettes comme noms de lignes
+orth.sp_noprats <- as.data.frame(orth.sp_noprats)
+rownames(orth.sp_noprats) <- orth.sp_noprats$ref_placette
+orth.sp_noprats$ref_placette <- NULL
 
-afcnoprats <- fviz_ca(afc.orth,col.row = "darkblue",col.col = "darkgreen",
+# Calcul AFC sans Prats
+afc.orth_noprats <- dudi.coa(orth.sp_noprats, scannf = FALSE, nf = 3)
+
+# Graphique
+afcnoprats <- fviz_ca(afc.orth_noprats, col.row = "darkblue", col.col = "darkgreen",
                       title = "AFC - Orthoptères (sans la réserve de Prats)")
 
 afcnoprats
 
 
-# Coordonnées des placettes et ajout des variables environnementales
-coord_orth <- as.data.frame(afc.orth$li)
-
-coord_orth$modalite <- orth.env_noprats$modalite[match(rownames(coord_orth), orth.env_noprats$ref_placette)]
-coord_orth$altitude <- orth.env_noprats$altitude[match(rownames(coord_orth), orth.env_noprats$ref_placette)]
-
-afcnoprats <- afcnoprats +
-  geom_point(data = coord_orth,aes(x = Axis1, y = Axis2, color = altitude),size = 3) +
-  stat_ellipse(data = coord_orth,aes(x = Axis1,y = Axis2,group = modalite,linetype = modalite),
-               color = "black",level = 0.95,linewidth = 1) +
-  scale_color_gradient(low = "lightblue",high = "darkred",name = "Altitude (m)")
-
-afcnoprats
 
 
-# Coordonnées des placettes et ajout des variables
+
+# AFC sans prats avec les ellipses
+coord_orth_noprats <- as.data.frame(afc.orth_noprats$li)
+coord_orth_noprats$ref_placette <- rownames(coord_orth_noprats)
+
+coord_orth_noprats <- coord_orth_noprats %>%
+  left_join(
+    orth.env_noprats %>% select(ref_placette, modalite, reserve),
+    by = "ref_placette"
+  )
+
+
+# AFC sans Prats : ellipses par modalités
+fc4_noprats <- afcnoprats +
+  stat_ellipse(
+    data = coord_orth_noprats,
+    aes(x = Axis1, y = Axis2,
+        group = modalite, color = modalite),
+    level = 0.95,
+    linewidth = 1
+  )
+
+fc4_noprats
+
+ggsave(filename = here::here("outputs mica", "AFC", "fc4_noprats.png"),
+       plot = fc4_noprats, width = 8, height = 6, dpi = 300)
+
+
+# AFC sans Prats : ellipses par réserve
+fc5_noprats <- afcnoprats +
+  stat_ellipse(
+    data = coord_orth_noprats,
+    aes(x = Axis1, y = Axis2,
+        group = reserve, color = reserve),
+    level = 0.95,
+    linewidth = 1
+  )
+
+fc5_noprats
+
+ggsave(filename = here::here("outputs mica", "AFC", "fc5_noprats.png"),
+       plot = fc5_noprats, width = 8, height = 6, dpi = 300)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# AFC sans prats, gradient d'altitude
 coord_orth <- as.data.frame(afc.orth$li)
 
 coord_orth$ref_placette <- rownames(coord_orth)
@@ -165,15 +248,12 @@ coord_orth$altitude <- orth.env_noprats$altitude[match(coord_orth$ref_placette, 
 
 
 # Graphique AFC - Avec les couleurs et légendes de Lara pour être raccord !
-afcnoprats <- fviz_ca(afc.orth,
+afcnoprats_alt <- fviz_ca(afc.orth,
                       col.row = "#00008B",
                       col.col = "darkgreen",
                       repel = TRUE,
                       invisible = "row",
                       title = "AFC - Orthoptères (sans Prats)") +
-  stat_ellipse(data = coord_orth,
-               aes(Axis1, Axis2, group = modalite, linetype = modalite),
-               type = "t", level = 0.8) +
   geom_point(data = coord_orth,
              aes(Axis1, Axis2, colour = altitude, shape = modalite),
              size = 3) +
@@ -184,16 +264,11 @@ afcnoprats <- fviz_ca(afc.orth,
                         name = "Altitude (m)") +
   labs(shape = "Modalité", linetype = "Modalité")
 
-afcnoprats
+afcnoprats_alt
 
 # SAUVEGARDE OUTPUTS mica
-ggsave(
-  filename = here::here("outputs mica", "AFC", "afcnoprats.png"),
-  plot = afcnoprats,
-  width = 8,
-  height = 6,
-  dpi = 300
-)
+ggsave(filename = here::here("outputs mica", "AFC", "afcnoprats_alt.png"),
+  plot = afcnoprats_alt,width = 8,height = 6,dpi = 300)
 
 
 
@@ -217,7 +292,7 @@ ggsave(
 
 
 
-### AFC SANS PRATS, NOEHEDES ET PY
+### AFC SANS PRATS, NOHEDES ni PY
 
 # Matrice environnement
 orth.env_manteyne <- orth.env %>%
@@ -273,7 +348,7 @@ coord_orth$reserve <- orth.env_manteyne$reserve[
 
 
 # Graphique AFC avec ellipses, points et noms des placettes
-fc4_manteyne <- fviz_ca(afc.orth_manteyne,col.row = "#00008B",col.col = "darkgreen",repel = TRUE,
+fc4_manteyne <- fviz_ca(afc.orth_manteyne,col.row = "darkblue",col.col = "darkgreen",repel = TRUE,
                         invisible = "row",
                         title = "AFC - Orthoptères (sans Prats, Noehedes et Py)") +
   stat_ellipse(data = coord_orth,aes(Axis1, Axis2, group = modalite, linetype = modalite),type = "t", level = 0.8) +
@@ -315,6 +390,11 @@ ggsave(
 
 
 
+
+
+#####
+#AFC FLORE
+#####
 
 
 
